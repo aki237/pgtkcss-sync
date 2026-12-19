@@ -24,7 +24,7 @@ This compiles the native module and produces `pgtkcss.so`.
 
 ```elisp
 (use-package pgtkcss-sync
-  :vc (:url "https://github.com/aki237/pgtkcss"
+  :vc (:url "https://github.com/aki237/pgtkcss-sync"
        :rev :newest
        :make "all")
   :demand t
