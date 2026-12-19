@@ -18,12 +18,25 @@
   :group 'pgtkcss-sync)
 
 (defun pgtkcss-sync-ensure-loaded ()
-  "Load `pgtkcss.so' if running under pgtk and not yet loaded."
-  (and (bound-and-true-p pgtk-initialized)
-       (or (fboundp 'pgtk-inject-css)
-           (when (file-exists-p pgtkcss-sync-module-path)
-             (module-load pgtkcss-sync-module-path)
-             (fboundp 'pgtk-inject-css)))))
+  "Load `pgtkcss.so' if running under pgtk.
+If the compiled module is missing, prompt the user to run `make'."
+  (when (bound-and-true-p pgtk-initialized)
+    (cond
+     ((fboundp 'pgtk-inject-css) t)
+     ((file-exists-p pgtkcss-sync-module-path)
+      (module-load pgtkcss-sync-module-path)
+      (fboundp 'pgtk-inject-css))
+     ((y-or-n-p (format "pgtkcss.so not found in %s. Run `make` to build it? "
+                        (file-name-directory pgtkcss-sync-module-path)))
+      (let ((default-directory (file-name-directory pgtkcss-sync-module-path)))
+        (if (zerop (call-process "make" nil "*pgtkcss-build*" t))
+            (progn
+              (module-load pgtkcss-sync-module-path)
+              (fboundp 'pgtk-inject-css))
+          (display-buffer "*pgtkcss-build*")
+          (message "pgtkcss build failed; see *pgtkcss-build* for details.")
+          nil)))
+     (t nil))))
 
 ;;;###autoload
 (defun pgtkcss-sync-titlebar (&rest _)
