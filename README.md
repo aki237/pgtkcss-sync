@@ -43,7 +43,6 @@ Clone or place both `pgtkcss.so` and `pgtkcss-sync.el` in the same directory (e.
   :demand t
   :config
   (pgtkcss-sync-mode 1))
-
 ```
 
 ## Usage
@@ -83,7 +82,6 @@ You can also load the module directly and pass any valid GTK3 CSS string:
     color: #cdd6f4;
   }
 ")
-
 ```
 
 ## License
